@@ -1,7 +1,8 @@
+
 import axiosInstance from '../api/axiosInstance';
 
 export const performanceService = {
-  // 공연 목록 조회 (검색, 장르 필터, 정렬, 페이징)
+  // 공연 목록 조회 (검색, 장르 필터, 지역 필터, 정렬, 페이징)
   getPerformances: async (params) => {
     const response = await axiosInstance.get('/performances', { params });
     return response.data;
@@ -9,7 +10,17 @@ export const performanceService = {
 
   // 장르별 랭킹 조회
   getRankings: async (genre) => {
-    const response = await axiosInstance.get('/performances/ranking', { params: { genre } });
+    const params = {};
+
+    // 장르가 선택된 경우에만 파라미터 전달
+    if (genre && genre.trim()) {
+      params.genre = genre.trim();
+    }
+
+    const response = await axiosInstance.get('/performances/ranking', {
+      params,
+    });
+
     return response.data;
   },
 

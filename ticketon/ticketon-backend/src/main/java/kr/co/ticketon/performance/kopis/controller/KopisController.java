@@ -23,13 +23,29 @@ public class KopisController {
      */
     @GetMapping("/sync")
     public ResponseEntity<String> syncData(
-            @RequestParam(defaultValue = "02") String state,   // 기본값: 공연중("02")
+            @RequestParam(defaultValue = "01") String state,   // 기본값: 공연중("02")
             @RequestParam(defaultValue = "150") int count      // 기본값: 150개
     ) {
         // 공용 DB에 영향 없이 기존 데이터를 보존하며 신규 데이터만 지정한 개수만큼 채움
         kopisApiService.fetchAndSaveByStateOnly(state, count);
 
-        String stateName = "02".equals(state) ? "공연중" : ("01".equals(state) ? "공연예정" : "기타");
+        String stateName = "01".equals(state) ? "공연중" : ("01".equals(state) ? "공연예정" : "기타");
         return ResponseEntity.ok(String.format("KOPIS [%s] 데이터 신규 %d개 적재 완료!", stateName, count));
     }
+
+    // GET /api/kopis/sync/all 호출 시 공연중 150개, 공연예정 150개 동시 적재
+    @GetMapping("/sync/all")
+    public ResponseEntity<String> syncAllPerformances() {
+        try {
+            kopisApiService.fetchAndSaveByStateOnly("02", 1);
+            Thread.sleep(3000); // 2초 딜레이
+            kopisApiService.fetchAndSaveByStateOnly("01", 1);
+
+            return ResponseEntity.ok(">>> [수동 동기화 성공] 공연중 50개 & 공연예정 50개 총 100개 적재 완료!");
+        } catch (Exception e) {
+            return ResponseEntity.internalServerError().body("적재 중 오류 발생: " + e.getMessage());
+        }
+    }
+
+
 }

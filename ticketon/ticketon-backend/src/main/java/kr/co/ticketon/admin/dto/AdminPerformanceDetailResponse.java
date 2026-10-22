@@ -36,7 +36,7 @@ public record AdminPerformanceDetailResponse(
                 p.getPrfState(),
                 p.getPrfpdfrom(),
                 p.getPrfpdto(),
-                p.getVenue() != null ? p.getVenue().getVenueId() : null,
+                p.getVenue() != null ? Long.valueOf(p.getVenue().getVenueId()) : null,
                 p.getVenue() != null ? p.getVenue().getFcltynm() : null,
                 p.getCreatedAt(),
                 images.stream().map(ImageResponse::from).toList()
